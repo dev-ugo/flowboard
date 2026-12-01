@@ -15,6 +15,18 @@ updates:
     labels:
       - "dependencies"
       - "security"
+    ignore:
+      # Keep Symfony on 7.4 LTS (Symfony 8.x requires PHP >= 8.4)
+      - dependency-name: "symfony/*"
+        update-types:
+          - "version-update:semver-major"
+    groups:
+      symfony:
+        patterns:
+          - "symfony/*"
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "github-actions"
     directory: "/"
