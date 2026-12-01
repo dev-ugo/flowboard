@@ -8,6 +8,7 @@ use App\Entity\User;
 use App\Form\ChangePasswordFormType;
 use App\Form\ProfileFormType;
 use App\Service\UserService;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,15 +24,21 @@ final class ProfileController extends AbstractController
         #[CurrentUser] User $user,
         Request $request,
         UserService $userService,
+        EntityManagerInterface $entityManager,
     ): Response {
         $profileForm = $this->createForm(ProfileFormType::class, $user);
         $profileForm->handleRequest($request);
 
-        if ($profileForm->isSubmitted() && $profileForm->isValid()) {
-            $userService->updateProfile($user);
-            $this->addFlash('success', 'Your profile has been updated.');
+        if ($profileForm->isSubmitted()) {
+            if ($profileForm->isValid()) {
+                $userService->updateProfile($user);
+                $this->addFlash('success', 'Your profile has been updated.');
 
-            return $this->redirectToRoute('app_profile');
+                return $this->redirectToRoute('app_profile');
+            }
+
+            // Restore the managed entity so an invalid email submission cannot corrupt the session token.
+            $entityManager->refresh($user);
         }
 
         $passwordForm = $this->createForm(ChangePasswordFormType::class);
@@ -41,6 +48,7 @@ final class ProfileController extends AbstractController
             /** @var string $newPassword */
             $newPassword = $passwordForm->get('newPassword')->getData();
             $userService->changePassword($user, $newPassword);
+            $request->getSession()->migrate(true);
             $this->addFlash('success', 'Your password has been updated.');
 
             return $this->redirectToRoute('app_profile');

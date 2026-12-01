@@ -85,4 +85,26 @@ final class ProfileControllerTest extends DatabaseTestCase
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('body', 'Your current password is incorrect.');
     }
+
+    public function testInvalidEmailUpdateKeepsUserAuthenticatedAndUnchanged(): void
+    {
+        $jane = $this->createUser('jane@example.com', 'Jane Doe', 'SecretPass123!');
+        $this->createUser('taken@example.com', 'Other User', 'SecretPass123!');
+        $this->client->loginUser($jane);
+
+        $crawler = $this->client->request('GET', '/profile');
+        $form = $crawler->selectButton('Save changes')->form([
+            'profile_form[fullName]' => 'Jane Doe',
+            'profile_form[email]' => 'taken@example.com',
+        ]);
+
+        $this->client->submit($form);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('body', 'There is already an account with this email address.');
+
+        // Subsequent request must remain authenticated with the original email.
+        $this->client->request('GET', '/profile');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('aside', 'jane@example.com');
+    }
 }
