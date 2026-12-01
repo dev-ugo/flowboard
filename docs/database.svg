@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="976" height="888" viewBox="0 0 976 888" role="img" aria-labelledby="title description">
+  <title id="title">Flowboard · Modèle de données</title>
+  <desc id="description">Les sept entités métier, leurs colonnes et leurs relations. Membership rattache User à Workspace. Workspace contient des projets, et chaque projet contient des tâches. Une tâche peut être assignée à un utilisateur et possède des commentaires et des entrées d’historique. Un commentaire ou une entrée d’historique peut être associé à un utilisateur.</desc>
+
+  <style>
+    text { fill: #17263d; font-family: system-ui, sans-serif; }
+    .background { fill: #f5f8fc; }
+    .title { font-size: 24px; font-weight: 700; }
+    .card { fill: #fff; stroke: #b9c9db; }
+    .header { fill: #e3edf8; stroke: #b9c9db; }
+    .name { font-size: 15px; font-weight: 700; }
+    .table { fill: #435770; font: 12px monospace; text-anchor: end; }
+    .fields { font: 14px monospace; }
+    .key { fill: #395479; font-size: 12px; font-weight: 700; }
+    .relation { fill: none; stroke: #527092; stroke-width: 1.5; }
+    .optional { stroke-dasharray: 5 4; }
+    .cardinality, .legend { fill: #334c69; font-size: 12px; }
+    .cardinality { font-weight: 600; }
+  </style>
+
+  <rect class="background" width="976" height="888" rx="16"/>
+  <text class="title" x="64" y="46">Flowboard · Modèle de données</text>
+
+  <g class="relation">
+    <path id="membership-user" d="M288 145H376"/>
+    <path id="membership-workspace" d="M600 145H688"/>
+    <path id="project-workspace" d="M800 222V362"/>
+    <path id="task-project" d="M600 456H688"/>
+    <path id="comment-task" d="M288 478H376"/>
+    <path id="activity-task" d="M288 717H469V607"/>
+    <path id="task-assignee" class="optional" d="M288 239H335V430H376"/>
+    <path id="comment-author" class="optional" d="M112 260V362"/>
+    <path id="activity-actor" class="optional" d="M64 221H26V653H64"/>
+  </g>
+
+  <g id="app_user" transform="translate(64 72)">
+    <rect class="card" width="224" height="188" rx="8"/>
+    <path class="header" d="M8 0H216Q224 0 224 8V40H0V8Q0 0 8 0Z"/>
+    <text class="name" x="14" y="25">User</text>
+    <text class="table" x="210" y="25">app_user</text>
+    <text class="fields" x="14" y="57">
+      <tspan x="14">id</tspan>
+      <tspan x="14" dy="19">email</tspan>
+      <tspan x="14" dy="19">full_name</tspan>
+      <tspan x="14" dy="19">roles</tspan>
+      <tspan x="14" dy="19">password</tspan>
+      <tspan x="14" dy="19">created_at</tspan>
+      <tspan x="14" dy="19">updated_at</tspan>
+    </text>
+    <text class="key" x="186" y="57">PK</text>
+  </g>
+
+  <g id="membership" transform="translate(376 72)">
+    <rect class="card" width="224" height="150" rx="8"/>
+    <path class="header" d="M8 0H216Q224 0 224 8V40H0V8Q0 0 8 0Z"/>
+    <text class="name" x="14" y="25">Membership</text>
+    <text class="table" x="210" y="25">membership</text>
+    <text class="fields" x="14" y="57">
+      <tspan x="14">id</tspan>
+      <tspan x="14" dy="19">user_id</tspan>
+      <tspan x="14" dy="19">workspace_id</tspan>
+      <tspan x="14" dy="19">role</tspan>
+      <tspan x="14" dy="19">created_at</tspan>
+    </text>
+    <text class="key" x="186" y="57">PK</text>
+    <text class="key" x="186" y="76">FK</text>
+    <text class="key" x="186" y="95">FK</text>
+  </g>
+
+  <g id="workspace" transform="translate(688 72)">
+    <rect class="card" width="224" height="150" rx="8"/>
+    <path class="header" d="M8 0H216Q224 0 224 8V40H0V8Q0 0 8 0Z"/>
+    <text class="name" x="14" y="25">Workspace</text>
+    <text class="table" x="210" y="25">workspace</text>
+    <text class="fields" x="14" y="57">
+      <tspan x="14">id</tspan>
+      <tspan x="14" dy="19">name</tspan>
+      <tspan x="14" dy="19">description</tspan>
+      <tspan x="14" dy="19">created_at</tspan>
+      <tspan x="14" dy="19">updated_at</tspan>
+    </text>
+    <text class="key" x="186" y="57">PK</text>
+  </g>
+
+  <g id="project" transform="translate(688 362)">
+    <rect class="card" width="224" height="207" rx="8"/>
+    <path class="header" d="M8 0H216Q224 0 224 8V40H0V8Q0 0 8 0Z"/>
+    <text class="name" x="14" y="25">Project</text>
+    <text class="table" x="210" y="25">project</text>
+    <text class="fields" x="14" y="57">
+      <tspan x="14">id</tspan>
+      <tspan x="14" dy="19">workspace_id</tspan>
+      <tspan x="14" dy="19">name</tspan>
+      <tspan x="14" dy="19">description</tspan>
+      <tspan x="14" dy="19">deadline</tspan>
+      <tspan x="14" dy="19">archived_at</tspan>
+      <tspan x="14" dy="19">created_at</tspan>
+      <tspan x="14" dy="19">updated_at</tspan>
+    </text>
+    <text class="key" x="186" y="57">PK</text>
+    <text class="key" x="186" y="76">FK</text>
+  </g>
+
+  <g id="task" transform="translate(376 362)">
+    <rect class="card" width="224" height="245" rx="8"/>
+    <path class="header" d="M8 0H216Q224 0 224 8V40H0V8Q0 0 8 0Z"/>
+    <text class="name" x="14" y="25">Task</text>
+    <text class="table" x="210" y="25">task</text>
+    <text class="fields" x="14" y="57">
+      <tspan x="14">id</tspan>
+      <tspan x="14" dy="19">project_id</tspan>
+      <tspan x="14" dy="19">assignee_id</tspan>
+      <tspan x="14" dy="19">title</tspan>
+      <tspan x="14" dy="19">description</tspan>
+      <tspan x="14" dy="19">status</tspan>
+      <tspan x="14" dy="19">priority</tspan>
+      <tspan x="14" dy="19">due_date</tspan>
+      <tspan x="14" dy="19">created_at</tspan>
+      <tspan x="14" dy="19">updated_at</tspan>
+    </text>
+    <text class="key" x="186" y="57">PK</text>
+    <text class="key" x="186" y="76">FK</text>
+    <text class="key" x="186" y="95">FK</text>
+  </g>
+
+  <g id="comment" transform="translate(64 362)">
+    <rect class="card" width="224" height="150" rx="8"/>
+    <path class="header" d="M8 0H216Q224 0 224 8V40H0V8Q0 0 8 0Z"/>
+    <text class="name" x="14" y="25">Comment</text>
+    <text class="table" x="210" y="25">comment</text>
+    <text class="fields" x="14" y="57">
+      <tspan x="14">id</tspan>
+      <tspan x="14" dy="19">task_id</tspan>
+      <tspan x="14" dy="19">author_id</tspan>
+      <tspan x="14" dy="19">content</tspan>
+      <tspan x="14" dy="19">created_at</tspan>
+    </text>
+    <text class="key" x="186" y="57">PK</text>
+    <text class="key" x="186" y="76">FK</text>
+    <text class="key" x="186" y="95">FK</text>
+  </g>
+
+  <g id="activity" transform="translate(64 622)">
+    <rect class="card" width="224" height="207" rx="8"/>
+    <path class="header" d="M8 0H216Q224 0 224 8V40H0V8Q0 0 8 0Z"/>
+    <text class="name" x="14" y="25">Activity</text>
+    <text class="table" x="210" y="25">activity</text>
+    <text class="fields" x="14" y="57">
+      <tspan x="14">id</tspan>
+      <tspan x="14" dy="19">task_id</tspan>
+      <tspan x="14" dy="19">actor_id</tspan>
+      <tspan x="14" dy="19">type</tspan>
+      <tspan x="14" dy="19">field</tspan>
+      <tspan x="14" dy="19">old_value</tspan>
+      <tspan x="14" dy="19">new_value</tspan>
+      <tspan x="14" dy="19">created_at</tspan>
+    </text>
+    <text class="key" x="186" y="57">PK</text>
+    <text class="key" x="186" y="76">FK</text>
+    <text class="key" x="186" y="95">FK</text>
+  </g>
+
+  <g class="cardinality">
+    <text x="296" y="138">1</text><text x="346" y="138">0..*</text>
+    <text x="608" y="138">0..*</text><text x="672" y="138">1</text>
+    <text x="808" y="239">1</text><text x="808" y="354">0..*</text>
+    <text x="608" y="449">0..*</text><text x="672" y="449">1</text>
+    <text x="296" y="471">0..*</text><text x="360" y="471">1</text>
+    <text x="296" y="710">0..*</text><text x="477" y="624">1</text>
+    <text x="296" y="256">0..1</text><text x="346" y="423">0..*</text>
+    <text x="120" y="277">0..1</text><text x="120" y="354">0..*</text>
+    <text x="34" y="214">0..1</text><text x="34" y="646">0..*</text>
+  </g>
+
+  <g class="legend">
+    <text x="64" y="860">PK · Clé primaire</text>
+    <text x="205" y="860">FK · Clé étrangère</text>
+    <path class="relation optional" d="M361 856H395"/>
+    <text x="404" y="860">Clé étrangère nullable</text>
+  </g>
+</svg>
