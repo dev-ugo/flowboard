@@ -22,9 +22,9 @@ enum WorkspaceRole: string
     public function badgeClasses(): string
     {
         return match ($this) {
-            self::OWNER => 'bg-indigo-50 text-indigo-700 ring-indigo-600/20',
-            self::MANAGER => 'bg-sky-50 text-sky-700 ring-sky-600/20',
-            self::MEMBER => 'bg-slate-100 text-slate-700 ring-slate-500/20',
+            self::OWNER => 'bg-blue-50 text-blue-800 ring-blue-600/25',
+            self::MANAGER => 'bg-teal-50 text-teal-800 ring-teal-600/25',
+            self::MEMBER => 'bg-slate-100 text-slate-700 ring-slate-500/25',
         };
     }
 

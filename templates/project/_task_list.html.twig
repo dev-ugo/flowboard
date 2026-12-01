@@ -2,7 +2,7 @@
 
 <div class="overflow-x-auto">
     <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
-        <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-700">
             <tr>
                 <th class="px-5 py-3">Task</th>
                 <th class="px-4 py-3">Status</th>
@@ -14,9 +14,9 @@
         </thead>
         <tbody class="divide-y divide-slate-100">
             {% for task in tasks %}
-                <tr class="hover:bg-slate-50/70">
+                <tr class="transition hover:bg-slate-50/80">
                     <td class="px-5 py-3.5">
-                        <a href="{{ path('app_task_show', {id: task.id}) }}" class="font-medium text-slate-900 hover:text-indigo-600">
+                        <a href="{{ path('app_task_show', {id: task.id}) }}" class="font-medium text-slate-900 hover:text-blue-700">
                             {{ task.title }}
                         </a>
                         {% if task.overdue %}
@@ -29,22 +29,22 @@
                     <td class="px-4 py-3.5 whitespace-nowrap">
                         {{ badges.priority_badge(task.priority) }}
                     </td>
-                    <td class="px-4 py-3.5 whitespace-nowrap text-slate-600">
+                    <td class="px-4 py-3.5 whitespace-nowrap text-slate-700">
                         {% if task.assignee %}
                             {{ task.assignee.fullName }}
                         {% else %}
-                            <span class="text-slate-400">Unassigned</span>
+                            <span class="text-slate-500">Unassigned</span>
                         {% endif %}
                     </td>
-                    <td class="px-4 py-3.5 whitespace-nowrap text-slate-600">
+                    <td class="px-4 py-3.5 whitespace-nowrap tabular-nums {{ task.overdue ? 'font-semibold text-red-700' : 'text-slate-700' }}">
                         {{ task.dueDate ? task.dueDate|date('M j, Y') : '—' }}
                     </td>
-                    <td class="px-5 py-3.5 whitespace-nowrap text-right text-xs font-medium">
-                        <a href="{{ path('app_task_show', {id: task.id}) }}" class="text-indigo-600 hover:text-indigo-500">
+                    <td class="px-5 py-3.5 whitespace-nowrap text-right text-xs font-semibold">
+                        <a href="{{ path('app_task_show', {id: task.id}) }}" class="text-blue-600 hover:text-blue-700">
                             View
                         </a>
                         {% if is_granted('TASK_EDIT', task) %}
-                            <a href="{{ path('app_task_edit', {id: task.id}) }}" class="ml-3 text-slate-600 hover:text-slate-900">
+                            <a href="{{ path('app_task_edit', {id: task.id}) }}" class="ml-3 text-slate-700 hover:text-slate-950">
                                 Edit
                             </a>
                         {% endif %}

@@ -6,7 +6,7 @@
 {% block page_header %}
     <div class="mb-8">
         <h1 class="text-2xl font-semibold tracking-tight text-slate-900">My Tasks</h1>
-        <p class="mt-1 text-sm text-slate-500">Track all tasks assigned to you across your workspaces.</p>
+        <p class="mt-1.5 text-sm text-slate-600">Track all tasks assigned to you across your workspaces.</p>
     </div>
 {% endblock %}
 
@@ -14,7 +14,7 @@
     {% if tasks is empty %}
         <div class="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
             <h2 class="text-base font-semibold text-slate-900">No tasks assigned yet</h2>
-            <p class="mx-auto mt-1 max-w-md text-sm text-slate-500">
+            <p class="mx-auto mt-1.5 max-w-md text-sm text-slate-600">
                 Tasks assigned to you will be listed here with status, priority, and due date indicators.
             </p>
         </div>
@@ -22,7 +22,7 @@
         <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
-                    <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-700">
                         <tr>
                             <th class="px-5 py-3">Task</th>
                             <th class="px-4 py-3">Project</th>
@@ -34,9 +34,9 @@
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         {% for task in tasks %}
-                            <tr class="hover:bg-slate-50/70">
+                            <tr class="transition hover:bg-slate-50/80">
                                 <td class="px-5 py-3.5">
-                                    <a href="{{ path('app_task_show', {id: task.id}) }}" class="font-medium text-slate-900 hover:text-indigo-600">
+                                    <a href="{{ path('app_task_show', {id: task.id}) }}" class="font-medium text-slate-900 hover:text-blue-700">
                                         {{ task.title }}
                                     </a>
                                     {% if task.overdue %}
@@ -44,10 +44,10 @@
                                     {% endif %}
                                 </td>
                                 <td class="px-4 py-3.5 whitespace-nowrap">
-                                    <a href="{{ path('app_project_show', {id: task.project.id}) }}" class="text-slate-700 hover:text-indigo-600">
+                                    <a href="{{ path('app_project_show', {id: task.project.id}) }}" class="font-medium text-slate-800 hover:text-blue-700">
                                         {{ task.project.name }}
                                     </a>
-                                    <span class="block text-xs text-slate-400">{{ task.project.workspace.name }}</span>
+                                    <span class="block text-xs text-slate-600">{{ task.project.workspace.name }}</span>
                                 </td>
                                 <td class="px-4 py-3.5 whitespace-nowrap">
                                     {{ badges.status_badge(task.status) }}
@@ -55,15 +55,15 @@
                                 <td class="px-4 py-3.5 whitespace-nowrap">
                                     {{ badges.priority_badge(task.priority) }}
                                 </td>
-                                <td class="px-4 py-3.5 whitespace-nowrap text-slate-600">
+                                <td class="px-4 py-3.5 whitespace-nowrap tabular-nums {{ task.overdue ? 'font-semibold text-red-700' : 'text-slate-700' }}">
                                     {{ task.dueDate ? task.dueDate|date('M j, Y') : '—' }}
                                 </td>
-                                <td class="px-5 py-3.5 whitespace-nowrap text-right text-xs font-medium">
-                                    <a href="{{ path('app_task_show', {id: task.id}) }}" class="text-indigo-600 hover:text-indigo-500">
+                                <td class="px-5 py-3.5 whitespace-nowrap text-right text-xs font-semibold">
+                                    <a href="{{ path('app_task_show', {id: task.id}) }}" class="text-blue-600 hover:text-blue-700">
                                         View
                                     </a>
                                     {% if is_granted('TASK_EDIT', task) %}
-                                        <a href="{{ path('app_task_edit', {id: task.id}) }}" class="ml-3 text-slate-600 hover:text-slate-900">
+                                        <a href="{{ path('app_task_edit', {id: task.id}) }}" class="ml-3 text-slate-700 hover:text-slate-950">
                                             Edit
                                         </a>
                                     {% endif %}

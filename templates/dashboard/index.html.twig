@@ -8,9 +8,9 @@
         <h1 class="text-2xl font-semibold tracking-tight text-slate-900">
             Welcome back, {{ app.user.fullName }}
         </h1>
-        <p class="mt-1 text-sm text-slate-500">
+        <p class="mt-1.5 text-sm text-slate-600">
             {% if workspace %}
-                Overview of <span class="font-medium text-slate-700">{{ workspace.name }}</span>: projects, assigned tasks and deadlines.
+                Overview of <span class="font-semibold text-slate-800">{{ workspace.name }}</span>: projects, assigned tasks, and deadlines.
             {% else %}
                 Here is an overview of your workspaces, projects, and upcoming deadlines.
             {% endif %}
@@ -21,23 +21,23 @@
 {% macro task_rows(tasks, emptyMessage, showAssignee = true) %}
     {% import 'components/_task_badges.html.twig' as badges %}
     {% if tasks is empty %}
-        <p class="px-5 py-6 text-center text-sm text-slate-400">{{ emptyMessage }}</p>
+        <p class="px-5 py-7 text-center text-sm text-slate-600">{{ emptyMessage }}</p>
     {% else %}
         <ul class="divide-y divide-slate-100">
             {% for task in tasks|slice(0, 5) %}
-                <li class="flex items-center justify-between gap-3 px-5 py-3">
+                <li class="flex items-center justify-between gap-3 px-5 py-3.5 transition hover:bg-slate-50/80">
                     <div class="min-w-0">
-                        <a href="{{ path('app_task_show', {id: task.id}) }}" class="block truncate text-sm font-medium text-slate-900 hover:text-indigo-600">
+                        <a href="{{ path('app_task_show', {id: task.id}) }}" class="block truncate text-sm font-medium text-slate-900 hover:text-blue-700">
                             {{ task.title }}
                         </a>
-                        <p class="truncate text-xs text-slate-500">
+                        <p class="mt-0.5 truncate text-xs text-slate-600">
                             {{ task.project.name }}
                             {% if showAssignee %}· {{ task.assignee ? task.assignee.fullName : 'Unassigned' }}{% endif %}
                         </p>
                     </div>
-                    <div class="flex shrink-0 items-center gap-2">
+                    <div class="flex shrink-0 items-center gap-2.5">
                         {{ badges.priority_badge(task.priority) }}
-                        <span class="text-xs {{ task.overdue ? 'font-medium text-red-600' : 'text-slate-500' }}">
+                        <span class="tabular-nums text-xs {{ task.overdue ? 'font-semibold text-red-700' : 'text-slate-600' }}">
                             {{ task.dueDate ? task.dueDate|date('M j') : '—' }}
                         </span>
                     </div>
@@ -45,21 +45,21 @@
             {% endfor %}
         </ul>
         {% if tasks|length > 5 %}
-            <p class="border-t border-slate-100 px-5 py-2 text-xs text-slate-500">+ {{ tasks|length - 5 }} more</p>
+            <p class="border-t border-slate-100 px-5 py-2.5 text-xs font-medium text-slate-600">+ {{ tasks|length - 5 }} more</p>
         {% endif %}
     {% endif %}
 {% endmacro %}
 
 {% block content %}
     {% if workspace is null %}
-        <div class="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center">
+        <div class="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
             <h2 class="text-base font-semibold text-slate-900">Ready to organize your work</h2>
-            <p class="mx-auto mt-1 max-w-md text-sm text-slate-500">
+            <p class="mx-auto mt-1.5 max-w-md text-sm text-slate-600">
                 Create a workspace to start managing projects and tasks with your team.
             </p>
             <a
                 href="{{ path('app_workspace_create') }}"
-                class="mt-4 inline-block rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-500"
+                class="mt-5 inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700"
             >
                 Create a workspace
             </a>
@@ -67,15 +67,26 @@
     {% else %}
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {% for stat in [
-                {label: 'Active Projects', value: activeProjects|length, classes: 'text-slate-900', test: 'active-projects'},
-                {label: 'Assigned Tasks', value: assignedTasks|length, classes: 'text-slate-900', test: 'assigned-tasks'},
-                {label: 'Upcoming Deadlines', value: upcomingTasks|length, classes: 'text-slate-900', test: 'upcoming-deadlines'},
-                {label: 'Overdue Tasks', value: overdueTasks|length, classes: overdueTasks is empty ? 'text-slate-900' : 'text-red-600', test: 'overdue-tasks'},
+                {label: 'Active Projects', value: activeProjects|length, classes: 'text-slate-900', test: 'active-projects', href: path('app_project_index')},
+                {label: 'Assigned Tasks', value: assignedTasks|length, classes: 'text-slate-900', test: 'assigned-tasks', href: path('app_my_tasks')},
+                {label: 'Upcoming Deadlines', value: upcomingTasks|length, classes: 'text-slate-900', test: 'upcoming-deadlines', href: null},
+                {label: 'Overdue Tasks', value: overdueTasks|length, classes: overdueTasks is empty ? 'text-slate-900' : 'text-red-700', test: 'overdue-tasks', href: null},
             ] %}
-                <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs" data-test="{{ stat.test }}">
-                    <p class="text-xs font-medium uppercase tracking-wider text-slate-500">{{ stat.label }}</p>
-                    <p class="mt-2 text-2xl font-semibold {{ stat.classes }}">{{ stat.value }}</p>
-                </div>
+                {% if stat.href %}
+                    <a
+                        href="{{ stat.href }}"
+                        class="group block rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-blue-300 hover:shadow-sm"
+                        data-test="{{ stat.test }}"
+                    >
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-600 group-hover:text-blue-700">{{ stat.label }}</p>
+                        <p class="mt-2 tabular-nums text-2xl font-semibold {{ stat.classes }}">{{ stat.value }}</p>
+                    </a>
+                {% else %}
+                    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs" data-test="{{ stat.test }}">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-600">{{ stat.label }}</p>
+                        <p class="mt-2 tabular-nums text-2xl font-semibold {{ stat.classes }}">{{ stat.value }}</p>
+                    </div>
+                {% endif %}
             {% endfor %}
         </div>
 
@@ -83,7 +94,7 @@
             <section class="rounded-xl border border-slate-200 bg-white shadow-xs">
                 <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
                     <h2 class="text-base font-semibold text-slate-900">My open tasks</h2>
-                    <a href="{{ path('app_my_tasks') }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">View all</a>
+                    <a href="{{ path('app_my_tasks') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">View all</a>
                 </div>
                 {{ _self.task_rows(assignedTasks, 'No open tasks assigned to you.', false) }}
             </section>
@@ -98,7 +109,7 @@
             <section class="rounded-xl border border-slate-200 bg-white shadow-xs">
                 <div class="border-b border-slate-200 px-5 py-4">
                     <h2 class="text-base font-semibold text-slate-900">Upcoming deadlines</h2>
-                    <p class="text-xs text-slate-500">Open tasks due in the next {{ upcomingDays }} days</p>
+                    <p class="mt-0.5 text-xs text-slate-600">Open tasks due in the next {{ upcomingDays }} days</p>
                 </div>
                 {{ _self.task_rows(upcomingTasks, 'No deadlines in the coming days.') }}
             </section>
@@ -106,24 +117,24 @@
             <section class="rounded-xl border border-slate-200 bg-white shadow-xs">
                 <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
                     <h2 class="text-base font-semibold text-slate-900">Project completion</h2>
-                    <a href="{{ path('app_project_index') }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">All projects</a>
+                    <a href="{{ path('app_project_index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">All projects</a>
                 </div>
                 {% if activeProjects is empty %}
-                    <p class="px-5 py-6 text-center text-sm text-slate-400">No active projects in this workspace.</p>
+                    <p class="px-5 py-7 text-center text-sm text-slate-600">No active projects in this workspace.</p>
                 {% else %}
                     <ul class="divide-y divide-slate-100">
                         {% for summary in activeProjects %}
-                            <li class="px-5 py-3" data-test="project-progress">
+                            <li class="px-5 py-3.5 transition hover:bg-slate-50/80" data-test="project-progress">
                                 <div class="flex items-baseline justify-between gap-3">
-                                    <a href="{{ path('app_project_show', {id: summary.project.id}) }}" class="truncate text-sm font-medium text-slate-900 hover:text-indigo-600">
+                                    <a href="{{ path('app_project_show', {id: summary.project.id}) }}" class="truncate text-sm font-medium text-slate-900 hover:text-blue-700">
                                         {{ summary.project.name }}
                                     </a>
-                                    <span class="shrink-0 text-xs text-slate-500">
-                                        {{ summary.completedTasks }} / {{ summary.totalTasks }} · <span class="font-semibold text-slate-700">{{ summary.progress }}%</span>
+                                    <span class="shrink-0 tabular-nums text-xs text-slate-600">
+                                        {{ summary.completedTasks }} / {{ summary.totalTasks }} · <span class="font-semibold text-slate-800">{{ summary.progress }}%</span>
                                     </span>
                                 </div>
-                                <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                                    <div class="h-full rounded-full bg-indigo-600" style="width: {{ summary.progress }}%"></div>
+                                <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                                    <div class="h-full rounded-full bg-blue-600 transition-all" style="width: {{ summary.progress }}%"></div>
                                 </div>
                             </li>
                         {% endfor %}

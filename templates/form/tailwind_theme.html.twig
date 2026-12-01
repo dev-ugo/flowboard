@@ -11,16 +11,16 @@
 
 {%- block form_label -%}
     {%- set label_attr = label_attr|merge({
-        class: (label_attr.class|default('') ~ ' block text-sm font-medium text-slate-700')|trim
+        class: (label_attr.class|default('') ~ ' block text-sm font-medium text-slate-800')|trim
     }) -%}
     {{- parent() -}}
 {%- endblock form_label -%}
 
 {%- block form_widget_simple -%}
-    {%- set base_classes = 'block w-full rounded-lg border px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 shadow-xs transition focus:outline-none focus:ring-2' -%}
+    {%- set base_classes = 'block w-full rounded-lg border px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 shadow-xs transition focus:outline-none focus:ring-2' -%}
     {%- set state_classes = form.vars.errors|length > 0
-        ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20'
-        : 'border-slate-300 bg-white focus:border-indigo-500 focus:ring-indigo-500/20' -%}
+        ? 'border-red-400 bg-white focus:border-red-600 focus:ring-red-600/20'
+        : 'border-slate-300 bg-white focus:border-blue-600 focus:ring-blue-600/20' -%}
     {%- set attr = attr|merge({
         class: (attr.class|default('') ~ ' ' ~ base_classes ~ ' ' ~ state_classes)|trim
     }) -%}
@@ -28,10 +28,10 @@
 {%- endblock form_widget_simple -%}
 
 {%- block textarea_widget -%}
-    {%- set base_classes = 'block w-full rounded-lg border px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 shadow-xs transition focus:outline-none focus:ring-2' -%}
+    {%- set base_classes = 'block w-full rounded-lg border px-3 py-2 text-sm leading-relaxed text-slate-900 placeholder:text-slate-500 shadow-xs transition focus:outline-none focus:ring-2' -%}
     {%- set state_classes = form.vars.errors|length > 0
-        ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20'
-        : 'border-slate-300 bg-white focus:border-indigo-500 focus:ring-indigo-500/20' -%}
+        ? 'border-red-400 bg-white focus:border-red-600 focus:ring-red-600/20'
+        : 'border-slate-300 bg-white focus:border-blue-600 focus:ring-blue-600/20' -%}
     {%- set attr = attr|merge({
         class: (attr.class|default('') ~ ' ' ~ base_classes ~ ' ' ~ state_classes)|trim
     }) -%}
@@ -41,8 +41,8 @@
 {%- block choice_widget_collapsed -%}
     {%- set base_classes = 'block w-full rounded-lg border px-3 py-2 text-sm text-slate-900 shadow-xs transition focus:outline-none focus:ring-2' -%}
     {%- set state_classes = form.vars.errors|length > 0
-        ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20'
-        : 'border-slate-300 bg-white focus:border-indigo-500 focus:ring-indigo-500/20' -%}
+        ? 'border-red-400 bg-white focus:border-red-600 focus:ring-red-600/20'
+        : 'border-slate-300 bg-white focus:border-blue-600 focus:ring-blue-600/20' -%}
     {%- set attr = attr|merge({
         class: (attr.class|default('') ~ ' ' ~ base_classes ~ ' ' ~ state_classes)|trim
     }) -%}
@@ -51,7 +51,7 @@
 
 {%- block form_errors -%}
     {%- if errors|length > 0 -%}
-        <ul class="mt-1 space-y-1 text-xs font-medium text-red-600" role="alert">
+        <ul class="mt-1 space-y-1 text-xs font-medium text-red-700" role="alert">
             {%- for error in errors -%}
                 <li>{{ error.message }}</li>
             {%- endfor -%}
@@ -61,7 +61,7 @@
 
 {%- block form_help -%}
     {%- if help is not empty -%}
-        <p id="{{ id }}_help" class="text-xs text-slate-500">
+        <p id="{{ id }}_help" class="text-xs leading-relaxed text-slate-600">
             {{ help }}
         </p>
     {%- endif -%}

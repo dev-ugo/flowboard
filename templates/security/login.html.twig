@@ -3,13 +3,13 @@
 {% block title %}Sign in — Flowboard{% endblock %}
 
 {% block auth_subtitle %}
-    <h1 class="mt-4 text-2xl font-semibold tracking-tight text-slate-900">Sign in to your account</h1>
-    <p class="mt-1 text-sm text-slate-500">Organize projects, manage tasks, and collaborate with your team.</p>
+    <h1 class="mt-5 text-2xl font-semibold tracking-tight text-slate-900">Sign in to your account</h1>
+    <p class="mt-1.5 text-sm text-slate-600">Organize projects, manage tasks, and collaborate with your team.</p>
 {% endblock %}
 
 {% block auth_content %}
     {% if error %}
-        <div class="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700" role="alert">
+        <div class="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800" role="alert">
             {{ error.messageKey|trans(error.messageData, 'security') }}
         </div>
     {% endif %}
@@ -18,7 +18,7 @@
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
 
         <div class="space-y-1.5">
-            <label for="inputEmail" class="block text-sm font-medium text-slate-700">Email address</label>
+            <label for="inputEmail" class="block text-sm font-medium text-slate-800">Email address</label>
             <input
                 type="email"
                 value="{{ last_username }}"
@@ -28,12 +28,12 @@
                 required
                 autofocus
                 placeholder="jane@example.com"
-                class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 shadow-xs transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 shadow-xs transition focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
             >
         </div>
 
         <div class="space-y-1.5">
-            <label for="inputPassword" class="block text-sm font-medium text-slate-700">Password</label>
+            <label for="inputPassword" class="block text-sm font-medium text-slate-800">Password</label>
             <input
                 type="password"
                 name="_password"
@@ -41,7 +41,7 @@
                 autocomplete="current-password"
                 required
                 placeholder="Enter your password"
-                class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 shadow-xs transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 shadow-xs transition focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
             >
         </div>
 
@@ -50,14 +50,14 @@
                 type="checkbox"
                 id="remember_me"
                 name="_remember_me"
-                class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-600"
             >
-            <label for="remember_me" class="ml-2 block text-sm text-slate-600">Keep me signed in</label>
+            <label for="remember_me" class="ml-2 block text-sm text-slate-700">Keep me signed in</label>
         </div>
 
         <button
             type="submit"
-            class="flex w-full justify-center rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+            class="flex w-full justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700"
         >
             Sign in
         </button>
@@ -65,8 +65,8 @@
 {% endblock %}
 
 {% block auth_footer %}
-    <p class="mt-6 text-center text-sm text-slate-600">
+    <p class="mt-6 text-center text-sm text-slate-700">
         Don't have an account?
-        <a href="{{ path('app_register') }}" class="font-medium text-indigo-600 hover:text-indigo-500">Create one</a>
+        <a href="{{ path('app_register') }}" class="font-semibold text-blue-600 hover:text-blue-700">Create one</a>
     </p>
 {% endblock %}

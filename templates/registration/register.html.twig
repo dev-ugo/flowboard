@@ -3,8 +3,8 @@
 {% block title %}Create account — Flowboard{% endblock %}
 
 {% block auth_subtitle %}
-    <h1 class="mt-4 text-2xl font-semibold tracking-tight text-slate-900">Create your account</h1>
-    <p class="mt-1 text-sm text-slate-500">Get started with Flowboard in a few seconds.</p>
+    <h1 class="mt-5 text-2xl font-semibold tracking-tight text-slate-900">Create your account</h1>
+    <p class="mt-1.5 text-sm text-slate-600">Get started with Flowboard in a few seconds.</p>
 {% endblock %}
 
 {% block auth_content %}
@@ -16,7 +16,7 @@
 
         <button
             type="submit"
-            class="flex w-full justify-center rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+            class="flex w-full justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700"
         >
             Create account
         </button>
@@ -24,8 +24,8 @@
 {% endblock %}
 
 {% block auth_footer %}
-    <p class="mt-6 text-center text-sm text-slate-600">
+    <p class="mt-6 text-center text-sm text-slate-700">
         Already have an account?
-        <a href="{{ path('app_login') }}" class="font-medium text-indigo-600 hover:text-indigo-500">Sign in</a>
+        <a href="{{ path('app_login') }}" class="font-semibold text-blue-600 hover:text-blue-700">Sign in</a>
     </p>
 {% endblock %}

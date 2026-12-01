@@ -7,9 +7,9 @@
     <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Workspace Settings</h1>
-            <p class="mt-1 text-sm text-slate-500">
+            <p class="mt-1.5 text-sm text-slate-600">
                 {% if workspace %}
-                    Manage settings, members, and roles for <span class="font-medium text-slate-700">{{ workspace.name }}</span>.
+                    Manage settings, members, and roles for <span class="font-semibold text-slate-800">{{ workspace.name }}</span>.
                 {% else %}
                     Manage workspace details, members, and role permissions.
                 {% endif %}
@@ -17,7 +17,7 @@
         </div>
         <a
             href="{{ path('app_workspace_create') }}"
-            class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-500"
+            class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700"
         >
             New workspace
         </a>
@@ -28,13 +28,13 @@
     {% if workspace is null %}
         <div class="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
             <h2 class="text-base font-semibold text-slate-900">No workspace configured yet</h2>
-            <p class="mx-auto mt-1 max-w-md text-sm text-slate-500">
+            <p class="mx-auto mt-1.5 max-w-md text-sm text-slate-600">
                 Create your first workspace to organize projects, invite team members, and manage tasks.
             </p>
             <div class="mt-5">
                 <a
                     href="{{ path('app_workspace_create') }}"
-                    class="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-500"
+                    class="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700"
                 >
                     Create your first workspace
                 </a>
@@ -44,13 +44,13 @@
         <div class="space-y-8">
             {# General settings #}
             <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-                <div class="mb-5 flex items-center justify-between">
+                <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h2 class="text-base font-semibold text-slate-900">General Information</h2>
-                        <p class="text-xs text-slate-500">Basic workspace details visible to all members.</p>
+                        <p class="mt-0.5 text-xs text-slate-600">Basic workspace details visible to all members.</p>
                     </div>
                     {% if membership %}
-                        <div class="flex items-center gap-2 text-xs text-slate-500">
+                        <div class="flex items-center gap-2 text-xs font-medium text-slate-600">
                             <span>Your role:</span>
                             {{ badges.role_badge(membership.role) }}
                         </div>
@@ -64,7 +64,7 @@
                         <div class="pt-2">
                             <button
                                 type="submit"
-                                class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-500"
+                                class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700"
                             >
                                 Save changes
                             </button>
@@ -73,15 +73,15 @@
                 {% else %}
                     <dl class="grid gap-4 sm:grid-cols-2">
                         <div>
-                            <dt class="text-xs font-medium uppercase tracking-wider text-slate-400">Name</dt>
+                            <dt class="text-xs font-semibold uppercase tracking-wider text-slate-600">Name</dt>
                             <dd class="mt-1 text-sm font-medium text-slate-900">{{ workspace.name }}</dd>
                         </div>
                         <div>
-                            <dt class="text-xs font-medium uppercase tracking-wider text-slate-400">Description</dt>
-                            <dd class="mt-1 text-sm text-slate-600">{{ workspace.description ?: 'No description provided.' }}</dd>
+                            <dt class="text-xs font-semibold uppercase tracking-wider text-slate-600">Description</dt>
+                            <dd class="mt-1 text-sm leading-relaxed text-slate-700">{{ workspace.description ?: 'No description provided.' }}</dd>
                         </div>
                     </dl>
-                    <p class="mt-4 text-xs text-slate-500">Only workspace owners can modify general settings.</p>
+                    <p class="mt-4 text-xs text-slate-600">Only workspace owners can modify general settings.</p>
                 {% endif %}
             </section>
 
@@ -89,12 +89,12 @@
             <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
                 <div class="mb-5">
                     <h2 class="text-base font-semibold text-slate-900">Members ({{ memberships|length }})</h2>
-                    <p class="text-xs text-slate-500">People with access to this workspace and its projects.</p>
+                    <p class="mt-0.5 text-xs text-slate-600">People with access to this workspace and its projects.</p>
                 </div>
 
                 {% if addMemberForm is not null %}
                     <div class="mb-6 rounded-lg border border-slate-200 bg-slate-50 p-4">
-                        <h3 class="mb-3 text-sm font-semibold text-slate-800">Add a member</h3>
+                        <h3 class="mb-3 text-sm font-semibold text-slate-900">Add a member</h3>
                         {{ form_start(addMemberForm, {attr: {class: 'grid gap-4 sm:grid-cols-12 sm:items-end'}}) }}
                             <div class="sm:col-span-6">
                                 {{ form_row(addMemberForm.email) }}
@@ -105,7 +105,7 @@
                             <div class="sm:col-span-3">
                                 <button
                                     type="submit"
-                                    class="w-full rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-500"
+                                    class="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700"
                                 >
                                     Add member
                                 </button>
@@ -122,17 +122,17 @@
                         {% set canModifyTarget = canManageMembers and (isOwner or not m.role.isOwner) %}
                         <div class="flex flex-wrap items-center justify-between gap-4 py-3.5">
                             <div class="flex items-center gap-3">
-                                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-700">
+                                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-semibold text-blue-800">
                                     {{ m.user.initials }}
                                 </div>
                                 <div>
-                                    <p class="text-sm font-medium text-slate-900">
+                                    <p class="text-sm font-semibold text-slate-900">
                                         {{ m.user.fullName }}
                                         {% if app.user and m.user.id == app.user.id %}
-                                            <span class="ml-1 text-xs font-normal text-slate-400">(you)</span>
+                                            <span class="ml-1 text-xs font-medium text-slate-500">(you)</span>
                                         {% endif %}
                                     </p>
-                                    <p class="text-xs text-slate-500">{{ m.user.email }}</p>
+                                    <p class="text-xs text-slate-600">{{ m.user.email }}</p>
                                 </div>
                             </div>
 
@@ -144,7 +144,7 @@
                                         <select
                                             id="role-{{ m.id }}"
                                             name="role"
-                                            class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                                            class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                                         >
                                             {% for roleOption in availableRoles %}
                                                 <option value="{{ roleOption.value }}" {% if roleOption == m.role %}selected{% endif %}>
@@ -154,17 +154,23 @@
                                         </select>
                                         <button
                                             type="submit"
-                                            class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+                                            class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50"
                                         >
                                             Update
                                         </button>
                                     </form>
 
-                                    <form method="post" action="{{ path('app_workspace_member_remove', {id: workspace.id, membershipId: m.id}) }}">
+                                    <form
+                                        method="post"
+                                        action="{{ path('app_workspace_member_remove', {id: workspace.id, membershipId: m.id}) }}"
+                                        data-controller="confirm"
+                                        data-confirm-message-value="Remove {{ m.user.fullName }} from this workspace?"
+                                        data-action="submit->confirm#confirm"
+                                    >
                                         <input type="hidden" name="_token" value="{{ csrf_token('member_remove_' ~ m.id) }}">
                                         <button
                                             type="submit"
-                                            class="rounded-lg border border-red-200 bg-white px-2.5 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-50"
+                                            class="rounded-lg border border-red-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-50"
                                         >
                                             Remove
                                         </button>
@@ -181,15 +187,22 @@
             {# Danger zone (Owner only) #}
             {% if is_granted('WORKSPACE_MANAGE_SETTINGS', workspace) %}
                 <section class="rounded-xl border border-red-200 bg-white p-6 shadow-xs">
-                    <h2 class="text-base font-semibold text-red-700">Danger Zone</h2>
-                    <p class="mt-1 text-sm text-slate-600">
+                    <h2 class="text-base font-semibold text-red-800">Danger Zone</h2>
+                    <p class="mt-1 text-sm text-slate-700">
                         Deleting this workspace permanently removes all its projects, tasks, and memberships.
                     </p>
-                    <form method="post" action="{{ path('app_workspace_delete', {id: workspace.id}) }}" class="mt-4">
+                    <form
+                        method="post"
+                        action="{{ path('app_workspace_delete', {id: workspace.id}) }}"
+                        class="mt-4"
+                        data-controller="confirm"
+                        data-confirm-message-value="Delete workspace '{{ workspace.name }}' and all its projects and tasks? This action cannot be undone."
+                        data-action="submit->confirm#confirm"
+                    >
                         <input type="hidden" name="_token" value="{{ csrf_token('workspace_delete_' ~ workspace.id) }}">
                         <button
                             type="submit"
-                            class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-red-500"
+                            class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-red-700"
                         >
                             Delete workspace
                         </button>
