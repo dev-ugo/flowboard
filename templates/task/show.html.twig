@@ -1,0 +1,137 @@
+{% extends 'layout/app.html.twig' %}
+{% import 'components/_task_badges.html.twig' as badges %}
+
+{% block title %}{{ task.title }} — Flowboard{% endblock %}
+
+{% block page_header %}
+    <div class="mb-6">
+        <div class="mb-2 flex items-center gap-2 text-xs text-slate-500">
+            <a href="{{ path('app_project_index') }}" class="hover:text-indigo-600">Projects</a>
+            <span>/</span>
+            <a href="{{ path('app_project_show', {id: project.id}) }}" class="hover:text-indigo-600">{{ project.name }}</a>
+            <span>/</span>
+            <span class="text-slate-700">{{ task.title }}</span>
+        </div>
+
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <h1 class="text-2xl font-semibold tracking-tight text-slate-900">{{ task.title }}</h1>
+                    {{ badges.status_badge(task.status) }}
+                    {{ badges.priority_badge(task.priority) }}
+                    {% if task.overdue %}
+                        {{ badges.overdue_badge() }}
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                {% if is_granted('TASK_EDIT', task) %}
+                    <a
+                        href="{{ path('app_task_edit', {id: task.id}) }}"
+                        class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                    >
+                        Edit task
+                    </a>
+                {% endif %}
+
+                {% if is_granted('TASK_DELETE', task) %}
+                    <form method="post" action="{{ path('app_task_delete', {id: task.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('task_delete_' ~ task.id) }}">
+                        <button
+                            type="submit"
+                            class="rounded-lg border border-red-200 bg-white px-3.5 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
+                        >
+                            Delete
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+    {% if project.archived %}
+        <div class="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            This task belongs to an archived project and cannot be modified until the project is restored.
+        </div>
+    {% endif %}
+
+    <div class="grid gap-6 lg:grid-cols-3">
+        {# Description #}
+        <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-2">
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400">Description</h2>
+            {% if task.description %}
+                <div class="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-700">{{ task.description }}</div>
+            {% else %}
+                <p class="mt-3 text-sm italic text-slate-400">No description provided.</p>
+            {% endif %}
+        </div>
+
+        {# Metadata & Quick Status Update #}
+        <div class="space-y-5">
+            {% if is_granted('TASK_EDIT', task) %}
+                <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+                    <h2 class="mb-3 text-sm font-semibold text-slate-900">Quick Status Update</h2>
+                    <form method="post" action="{{ path('app_task_status', {id: task.id}) }}" class="flex items-center gap-2">
+                        <input type="hidden" name="_token" value="{{ csrf_token('task_status_' ~ task.id) }}">
+                        <input type="hidden" name="redirect_to" value="task">
+                        <label for="quick-status" class="sr-only">Task status</label>
+                        <select
+                            id="quick-status"
+                            name="status"
+                            class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                        >
+                            {% for statusOption in statuses %}
+                                <option value="{{ statusOption.value }}" {% if statusOption == task.status %}selected{% endif %}>
+                                    {{ statusOption.label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <button
+                            type="submit"
+                            class="shrink-0 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500"
+                        >
+                            Save
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+
+            <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+                <h2 class="mb-4 text-sm font-semibold text-slate-900">Details</h2>
+                <dl class="space-y-3 text-sm">
+                    <div class="flex items-center justify-between">
+                        <dt class="text-slate-500">Project</dt>
+                        <dd>
+                            <a href="{{ path('app_project_show', {id: project.id}) }}" class="font-medium text-indigo-600 hover:text-indigo-500">
+                                {{ project.name }}
+                            </a>
+                        </dd>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <dt class="text-slate-500">Assignee</dt>
+                        <dd class="font-medium text-slate-900">
+                            {{ task.assignee ? task.assignee.fullName : 'Unassigned' }}
+                        </dd>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <dt class="text-slate-500">Due date</dt>
+                        <dd class="font-medium text-slate-900">
+                            {{ task.dueDate ? task.dueDate|date('M j, Y') : 'None' }}
+                        </dd>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <dt class="text-slate-500">Created</dt>
+                        <dd class="text-slate-600">{{ task.createdAt|date('M j, Y H:i') }}</dd>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <dt class="text-slate-500">Updated</dt>
+                        <dd class="text-slate-600">{{ task.updatedAt|date('M j, Y H:i') }}</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+    </div>
+{% endblock %}

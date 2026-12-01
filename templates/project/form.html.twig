@@ -1,0 +1,47 @@
+{% extends 'layout/app.html.twig' %}
+
+{% block title %}{{ isEdit ? 'Edit Project' : 'New Project' }} — Flowboard{% endblock %}
+
+{% block page_header %}
+    <div class="mb-8 flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-semibold tracking-tight text-slate-900">
+                {{ isEdit ? 'Edit Project' : 'New Project' }}
+            </h1>
+            <p class="mt-1 text-sm text-slate-500">
+                Workspace: <span class="font-medium text-slate-700">{{ workspace.name }}</span>
+            </p>
+        </div>
+        <a
+            href="{{ isEdit and project ? path('app_project_show', {id: project.id}) : path('app_project_index') }}"
+            class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+        >
+            Back
+        </a>
+    </div>
+{% endblock %}
+
+{% block content %}
+    <div class="max-w-2xl rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+        {{ form_start(form, {attr: {class: 'space-y-5'}}) }}
+            {{ form_row(form.name) }}
+            {{ form_row(form.description) }}
+            {{ form_row(form.deadline) }}
+
+            <div class="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+                <a
+                    href="{{ isEdit and project ? path('app_project_show', {id: project.id}) : path('app_project_index') }}"
+                    class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                >
+                    Cancel
+                </a>
+                <button
+                    type="submit"
+                    class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-500"
+                >
+                    {{ isEdit ? 'Save changes' : 'Create project' }}
+                </button>
+            </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

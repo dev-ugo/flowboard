@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Enum;
+
+enum TaskPriority: string
+{
+    case LOW = 'low';
+    case MEDIUM = 'medium';
+    case HIGH = 'high';
+    case URGENT = 'urgent';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::LOW => 'Low',
+            self::MEDIUM => 'Medium',
+            self::HIGH => 'High',
+            self::URGENT => 'Urgent',
+        };
+    }
+
+    public function badgeClasses(): string
+    {
+        return match ($this) {
+            self::LOW => 'bg-slate-100 text-slate-600 ring-slate-500/20',
+            self::MEDIUM => 'bg-blue-50 text-blue-700 ring-blue-600/20',
+            self::HIGH => 'bg-orange-50 text-orange-700 ring-orange-600/20',
+            self::URGENT => 'bg-red-50 text-red-700 ring-red-600/20',
+        };
+    }
+}
