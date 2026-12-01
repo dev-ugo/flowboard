@@ -1,0 +1,18 @@
+title = "Flowboard Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Allow known non-production Symfony and local Docker placeholder credentials"
+condition = "AND"
+paths = [
+    '''^\.env$''',
+    '''^\.env\.test$''',
+    '''^compose\.yaml$''',
+    '''^\.github/workflows/ci\.yml$''',
+]
+regexes = [
+    '''!ChangeMe!''',
+    '''\$ecretf0rt3st''',
+]
