@@ -11,6 +11,7 @@ use App\Entity\Workspace;
 use App\Enum\TaskStatus;
 use App\Filter\TaskFilter;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -122,5 +123,74 @@ class TaskRepository extends ServiceEntityRepository
             ->setParameter('projectIds', $projectIds)
             ->getQuery()
             ->execute();
+    }
+
+    /**
+     * Open tasks assigned to the user in active projects of the workspace, earliest due date first.
+     *
+     * @return list<Task>
+     */
+    public function findOpenAssignedInWorkspace(User $user, Workspace $workspace): array
+    {
+        /** @var list<Task> $results */
+        $results = $this->createOpenTasksInWorkspaceQueryBuilder($workspace)
+            ->andWhere('t.assignee = :user')
+            ->setParameter('user', $user)
+            ->getQuery()
+            ->getResult();
+
+        return $results;
+    }
+
+    /**
+     * Open tasks of active projects due between the two dates (inclusive).
+     *
+     * @return list<Task>
+     */
+    public function findUpcomingInWorkspace(Workspace $workspace, \DateTimeImmutable $from, \DateTimeImmutable $until): array
+    {
+        /** @var list<Task> $results */
+        $results = $this->createOpenTasksInWorkspaceQueryBuilder($workspace)
+            ->andWhere('t.dueDate >= :from')
+            ->andWhere('t.dueDate <= :until')
+            ->setParameter('from', $from->setTime(0, 0), 'date_immutable')
+            ->setParameter('until', $until->setTime(0, 0), 'date_immutable')
+            ->getQuery()
+            ->getResult();
+
+        return $results;
+    }
+
+    /**
+     * Open tasks of active projects whose due date is before the reference date.
+     *
+     * @return list<Task>
+     */
+    public function findOverdueInWorkspace(Workspace $workspace, \DateTimeImmutable $today): array
+    {
+        /** @var list<Task> $results */
+        $results = $this->createOpenTasksInWorkspaceQueryBuilder($workspace)
+            ->andWhere('t.dueDate < :today')
+            ->setParameter('today', $today->setTime(0, 0), 'date_immutable')
+            ->getQuery()
+            ->getResult();
+
+        return $results;
+    }
+
+    private function createOpenTasksInWorkspaceQueryBuilder(Workspace $workspace): QueryBuilder
+    {
+        return $this->createQueryBuilder('t')
+            ->innerJoin('t.project', 'p')
+            ->addSelect('p')
+            ->leftJoin('t.assignee', 'a')
+            ->addSelect('a')
+            ->andWhere('p.workspace = :workspace')
+            ->andWhere('p.archivedAt IS NULL')
+            ->andWhere('t.status != :doneStatus')
+            ->setParameter('workspace', $workspace)
+            ->setParameter('doneStatus', TaskStatus::DONE)
+            ->orderBy('t.dueDate', 'ASC')
+            ->addOrderBy('t.createdAt', 'DESC');
     }
 }
