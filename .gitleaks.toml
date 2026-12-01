@@ -1,0 +1,29 @@
+title = "Flowboard Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Allow known non-production Symfony and local Docker placeholder credentials"
+condition = "AND"
+paths = [
+    '''^\.env$''',
+    '''^\.env\.test$''',
+    '''^compose\.yaml$''',
+    '''^\.github/workflows/ci\.yml$''',
+]
+regexes = [
+    '''!ChangeMe!''',
+    '''\$ecretf0rt3st''',
+]
+
+[[allowlists]]
+description = "Allow Symfony-generated dev-only APP_SECRET in .env.dev (excluded from prod Docker image)"
+condition = "AND"
+paths = [
+    '''^\.env\.dev$''',
+]
+regexes = [
+    '''f665d5d7484a2538c53700044ef1c8d4''',
+]
+

@@ -1,0 +1,36 @@
+# Version control & CI
+.git/
+.github/
+.gitignore
+.editorconfig
+.gitleaks.toml
+
+# Local secrets & environment overrides (never bake into images)
+.env.local
+.env.local.php
+.env.*.local
+.env.dev
+.env.test
+config/secrets/prod/prod.decrypt.private.php
+
+# Dependencies & build artifacts (rebuilt cleanly inside builder stage)
+vendor/
+var/
+public/assets/
+public/bundles/
+assets/vendor/
+
+# Tests & development tooling
+tests/
+phpunit.dist.xml
+phpunit.xml
+.phpunit.cache/
+compose.yaml
+compose.override.yaml
+
+# Documentation
+docs/
+README.md
+SPEC.md
+AGENTS.md
+SECURITY.md
