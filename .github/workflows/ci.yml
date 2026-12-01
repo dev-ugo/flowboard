@@ -97,7 +97,7 @@ jobs:
       - name: Run Semgrep security rules
         run: |
           docker run --rm \
-            -v "${{ github.workspace }}:/src" \
+            -v "$GITHUB_WORKSPACE:/src" \
             -w /src \
             semgrep/semgrep:latest \
             semgrep scan \

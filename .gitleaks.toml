@@ -16,3 +16,14 @@ regexes = [
     '''!ChangeMe!''',
     '''\$ecretf0rt3st''',
 ]
+
+[[allowlists]]
+description = "Allow Symfony-generated dev-only APP_SECRET in .env.dev (excluded from prod Docker image)"
+condition = "AND"
+paths = [
+    '''^\.env\.dev$''',
+]
+regexes = [
+    '''f665d5d7484a2538c53700044ef1c8d4''',
+]
+
