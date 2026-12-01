@@ -1,10 +1,10 @@
 # Flowboard
 
-Flowboard est une application de gestion de projets collaborative. Elle permet d’organiser des projets par espace de travail, d’assigner et de commenter des tâches, de les afficher en liste ou en tableau Kanban et de suivre l’avancement depuis un tableau de bord.
+Flowboard is a collaborative project management application. It lets you organize projects into workspaces, assign and comment on tasks, view them in a list or on a Kanban board, and track progress on a dashboard.
 
-## Démarrage local
+## Local setup
 
-Pour le développement local, installer PHP 8.3 ou supérieur avec `pdo_pgsql`, Composer, Docker Compose et la CLI Symfony.
+For local development, install PHP 8.3 or later with `pdo_pgsql`, Composer, Docker Compose, and the Symfony CLI.
 
 ```bash
 composer install
@@ -14,8 +14,8 @@ php bin/console tailwind:build
 symfony server:start --no-tls
 ```
 
-Ouvrir [http://127.0.0.1:8000](http://127.0.0.1:8000) et créer un compte.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000) and create an account.
 
-## Modèle de données
+## Data model
 
-![Diagramme des sept entités métier de Flowboard avec leurs colonnes, leurs clés et leurs cardinalités](docs/database.svg)
+![Diagram of Flowboard's seven domain entities, showing their columns, keys, and relationship cardinalities](docs/database.svg)
