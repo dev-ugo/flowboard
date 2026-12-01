@@ -1,4 +1,5 @@
 {% extends 'layout/app.html.twig' %}
+{% import 'components/_task_badges.html.twig' as badges %}
 
 {% block title %}My Tasks — Flowboard{% endblock %}
 
@@ -10,10 +11,68 @@
 {% endblock %}
 
 {% block content %}
-    <div class="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center">
-        <h2 class="text-base font-semibold text-slate-900">No tasks assigned yet</h2>
-        <p class="mx-auto mt-1 max-w-md text-sm text-slate-500">
-            Tasks assigned to you will be listed here with status, priority, and due date indicators.
-        </p>
-    </div>
+    {% if tasks is empty %}
+        <div class="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
+            <h2 class="text-base font-semibold text-slate-900">No tasks assigned yet</h2>
+            <p class="mx-auto mt-1 max-w-md text-sm text-slate-500">
+                Tasks assigned to you will be listed here with status, priority, and due date indicators.
+            </p>
+        </div>
+    {% else %}
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+                    <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        <tr>
+                            <th class="px-5 py-3">Task</th>
+                            <th class="px-4 py-3">Project</th>
+                            <th class="px-4 py-3">Status</th>
+                            <th class="px-4 py-3">Priority</th>
+                            <th class="px-4 py-3">Due date</th>
+                            <th class="px-5 py-3 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for task in tasks %}
+                            <tr class="hover:bg-slate-50/70">
+                                <td class="px-5 py-3.5">
+                                    <a href="{{ path('app_task_show', {id: task.id}) }}" class="font-medium text-slate-900 hover:text-indigo-600">
+                                        {{ task.title }}
+                                    </a>
+                                    {% if task.overdue %}
+                                        <span class="ml-1.5">{{ badges.overdue_badge() }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-4 py-3.5 whitespace-nowrap">
+                                    <a href="{{ path('app_project_show', {id: task.project.id}) }}" class="text-slate-700 hover:text-indigo-600">
+                                        {{ task.project.name }}
+                                    </a>
+                                    <span class="block text-xs text-slate-400">{{ task.project.workspace.name }}</span>
+                                </td>
+                                <td class="px-4 py-3.5 whitespace-nowrap">
+                                    {{ badges.status_badge(task.status) }}
+                                </td>
+                                <td class="px-4 py-3.5 whitespace-nowrap">
+                                    {{ badges.priority_badge(task.priority) }}
+                                </td>
+                                <td class="px-4 py-3.5 whitespace-nowrap text-slate-600">
+                                    {{ task.dueDate ? task.dueDate|date('M j, Y') : '—' }}
+                                </td>
+                                <td class="px-5 py-3.5 whitespace-nowrap text-right text-xs font-medium">
+                                    <a href="{{ path('app_task_show', {id: task.id}) }}" class="text-indigo-600 hover:text-indigo-500">
+                                        View
+                                    </a>
+                                    {% if is_granted('TASK_EDIT', task) %}
+                                        <a href="{{ path('app_task_edit', {id: task.id}) }}" class="ml-3 text-slate-600 hover:text-slate-900">
+                                            Edit
+                                        </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
 {% endblock %}

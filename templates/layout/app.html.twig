@@ -1,12 +1,14 @@
 {% extends 'base.html.twig' %}
 
 {% set current_route = app.request.attributes.get('_route') %}
+{% set current_workspace = active_workspace() %}
+{% set workspaces = user_workspaces() %}
 {% set nav_items = [
-    { route: 'app_dashboard', label: 'Dashboard', icon: 'dashboard' },
-    { route: 'app_my_tasks', label: 'My Tasks', icon: 'tasks' },
-    { route: 'app_project_index', label: 'Projects', icon: 'projects' },
-    { route: 'app_workspace_settings', label: 'Workspace Settings', icon: 'settings' },
-    { route: 'app_profile', label: 'Profile', icon: 'profile' },
+    { route: 'app_dashboard', prefix: 'app_dashboard', label: 'Dashboard', icon: 'dashboard' },
+    { route: 'app_my_tasks', prefix: 'app_my_tasks', label: 'My Tasks', icon: 'tasks' },
+    { route: 'app_project_index', prefix: 'app_project_', label: 'Projects', icon: 'projects' },
+    { route: 'app_workspace_settings', prefix: 'app_workspace_', label: 'Workspace Settings', icon: 'settings' },
+    { route: 'app_profile', prefix: 'app_profile', label: 'Profile', icon: 'profile' },
 ] %}
 
 {% block body %}
@@ -45,10 +47,53 @@
                 </button>
             </div>
 
+            {# Workspace switcher #}
+            {% if app.user %}
+                <div class="border-b border-slate-200 px-3 py-3">
+                    <p class="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Workspace</p>
+                    {% if current_workspace %}
+                        <details class="group relative">
+                            <summary class="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-800 transition hover:bg-slate-100">
+                                <span class="truncate">{{ current_workspace.name }}</span>
+                                <svg class="h-4 w-4 shrink-0 text-slate-400 transition group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                                </svg>
+                            </summary>
+                            <div class="mt-1.5 space-y-1 rounded-lg border border-slate-200 bg-white p-1.5 shadow-sm">
+                                {% for ws in workspaces %}
+                                    {% if ws.id == current_workspace.id %}
+                                        <div class="flex items-center justify-between rounded-md bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-700">
+                                            <span class="truncate">{{ ws.name }}</span>
+                                            <span class="text-[10px] uppercase">Active</span>
+                                        </div>
+                                    {% else %}
+                                        <form method="post" action="{{ path('app_workspace_switch', {id: ws.id}) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('workspace_switch') }}">
+                                            <button type="submit" class="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100">
+                                                <span class="truncate">{{ ws.name }}</span>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                {% endfor %}
+                                <div class="border-t border-slate-100 pt-1">
+                                    <a href="{{ path('app_workspace_create') }}" class="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-indigo-600 transition hover:bg-indigo-50">
+                                        <span>+ New workspace</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </details>
+                    {% else %}
+                        <a href="{{ path('app_workspace_create') }}" class="flex items-center justify-center gap-1.5 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/50 px-3 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-50">
+                            + Create workspace
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+
             {# Navigation links #}
             <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Main navigation">
                 {% for item in nav_items %}
-                    {% set is_active = current_route == item.route %}
+                    {% set is_active = current_route == item.route or (current_route is not null and current_route starts with item.prefix) %}
                     <a
                         href="{{ path(item.route) }}"
                         {% if is_active %}aria-current="page"{% endif %}

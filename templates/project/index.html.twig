@@ -3,17 +3,112 @@
 {% block title %}Projects — Flowboard{% endblock %}
 
 {% block page_header %}
-    <div class="mb-8">
-        <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Projects</h1>
-        <p class="mt-1 text-sm text-slate-500">Browse and manage projects within your active workspace.</p>
+    <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Projects</h1>
+            <p class="mt-1 text-sm text-slate-500">
+                {% if workspace %}
+                    Browse and manage projects in <span class="font-medium text-slate-700">{{ workspace.name }}</span>.
+                {% else %}
+                    Browse and manage projects within your active workspace.
+                {% endif %}
+            </p>
+        </div>
+        {% if workspace and is_granted('WORKSPACE_CREATE_PROJECT', workspace) %}
+            <a
+                href="{{ path('app_project_create') }}"
+                class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-500"
+            >
+                New project
+            </a>
+        {% endif %}
     </div>
 {% endblock %}
 
 {% block content %}
-    <div class="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center">
-        <h2 class="text-base font-semibold text-slate-900">No projects yet</h2>
-        <p class="mx-auto mt-1 max-w-md text-sm text-slate-500">
-            Project creation, progress tracking, and archiving will be available in Phase 2.
-        </p>
-    </div>
+    {% if workspace is null %}
+        <div class="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
+            <h2 class="text-base font-semibold text-slate-900">No workspace yet</h2>
+            <p class="mx-auto mt-1 max-w-md text-sm text-slate-500">
+                Create a workspace first to start organizing your projects and tasks.
+            </p>
+            <div class="mt-5">
+                <a
+                    href="{{ path('app_workspace_create') }}"
+                    class="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-500"
+                >
+                    Create workspace
+                </a>
+            </div>
+        </div>
+    {% elseif projectSummaries is empty %}
+        <div class="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
+            <h2 class="text-base font-semibold text-slate-900">No projects yet</h2>
+            <p class="mx-auto mt-1 max-w-md text-sm text-slate-500">
+                {% if is_granted('WORKSPACE_CREATE_PROJECT', workspace) %}
+                    Create your first project in {{ workspace.name }} to start tracking tasks and progress.
+                {% else %}
+                    Ask a workspace owner or manager to create a project.
+                {% endif %}
+            </p>
+            {% if is_granted('WORKSPACE_CREATE_PROJECT', workspace) %}
+                <div class="mt-5">
+                    <a
+                        href="{{ path('app_project_create') }}"
+                        class="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-500"
+                    >
+                        Create first project
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {% for item in projectSummaries %}
+                {% set project = item.project %}
+                <a
+                    href="{{ path('app_project_show', {id: project.id}) }}"
+                    class="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-indigo-300 hover:shadow-sm {{ project.archived ? 'opacity-75' : '' }}"
+                >
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <h2 class="text-base font-semibold text-slate-900 group-hover:text-indigo-600">
+                                {{ project.name }}
+                            </h2>
+                            {% if project.archived %}
+                                <span class="inline-flex shrink-0 items-center rounded-md bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 ring-1 ring-inset ring-amber-600/20">
+                                    Archived
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        {% if project.description %}
+                            <p class="mt-2 line-clamp-2 text-sm text-slate-500">{{ project.description }}</p>
+                        {% else %}
+                            <p class="mt-2 text-sm italic text-slate-400">No description</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="mt-5 space-y-3 border-t border-slate-100 pt-4">
+                        <div>
+                            <div class="mb-1 flex items-center justify-between text-xs">
+                                <span class="font-medium text-slate-600">Progress</span>
+                                <span class="font-semibold text-slate-800">{{ item.progress }}%</span>
+                            </div>
+                            <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                                <div class="h-full rounded-full bg-indigo-600 transition-all" style="width: {{ item.progress }}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs text-slate-500">
+                            <span>{{ item.completedTasks }} / {{ item.totalTasks }} tasks done</span>
+                            {% if project.deadline %}
+                                <span>Due {{ project.deadline|date('M j, Y') }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    {% endif %}
 {% endblock %}
