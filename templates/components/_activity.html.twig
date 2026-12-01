@@ -1,0 +1,28 @@
+{% macro describe(activity) %}
+    {%- set field_labels = {
+        title: 'title',
+        description: 'description',
+        status: 'status',
+        priority: 'priority',
+        assignee: 'assignee',
+        dueDate: 'due date',
+    } -%}
+    <span class="font-medium text-slate-900">{{ activity.actor ? activity.actor.fullName : 'Someone' }}</span>
+    {% if activity.type.value == 'task_created' -%}
+        created the task
+    {%- elseif activity.type.value == 'comment_added' -%}
+        added a comment
+    {%- elseif activity.field == 'description' -%}
+        updated the description
+    {%- elseif activity.field == 'assignee' and activity.newValue is null -%}
+        unassigned the task
+    {%- elseif activity.field == 'assignee' -%}
+        assigned the task to <span class="font-medium text-slate-900">{{ activity.newValue }}</span>
+    {%- elseif activity.newValue is null -%}
+        removed the {{ field_labels[activity.field]|default(activity.field) }}
+    {%- else -%}
+        changed the {{ field_labels[activity.field]|default(activity.field) }}
+        {% if activity.oldValue is not null %}from <span class="font-medium text-slate-900">{{ activity.oldValue }}</span>{% endif %}
+        to <span class="font-medium text-slate-900">{{ activity.newValue }}</span>
+    {%- endif %}
+{% endmacro %}
