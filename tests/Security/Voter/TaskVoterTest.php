@@ -36,6 +36,12 @@ final class TaskVoterTest extends TestCase
         yield 'member cannot delete assigned task' => [WorkspaceRole::MEMBER, true, false, TaskVoter::DELETE, VoterInterface::ACCESS_DENIED];
         yield 'member can view any task in workspace' => [WorkspaceRole::MEMBER, false, false, TaskVoter::VIEW, VoterInterface::ACCESS_GRANTED];
         yield 'outsider denied view' => [null, false, false, TaskVoter::VIEW, VoterInterface::ACCESS_DENIED];
+        yield 'owner can comment on task' => [WorkspaceRole::OWNER, false, false, TaskVoter::COMMENT, VoterInterface::ACCESS_GRANTED];
+        yield 'manager can comment on task' => [WorkspaceRole::MANAGER, false, false, TaskVoter::COMMENT, VoterInterface::ACCESS_GRANTED];
+        yield 'member can comment on unassigned task' => [WorkspaceRole::MEMBER, false, false, TaskVoter::COMMENT, VoterInterface::ACCESS_GRANTED];
+        yield 'owner cannot comment on task in archived project' => [WorkspaceRole::OWNER, true, true, TaskVoter::COMMENT, VoterInterface::ACCESS_DENIED];
+        yield 'member cannot comment on task in archived project' => [WorkspaceRole::MEMBER, true, true, TaskVoter::COMMENT, VoterInterface::ACCESS_DENIED];
+        yield 'outsider cannot comment on task' => [null, false, false, TaskVoter::COMMENT, VoterInterface::ACCESS_DENIED];
     }
 
     #[DataProvider('permissionProvider')]
