@@ -4,8 +4,9 @@ FROM dunglas/frankenphp:1-php8.3-alpine AS base
 
 WORKDIR /app
 
-# Install only the PHP extensions required by Flowboard
-RUN install-php-extensions \
+# Apply Alpine OS security patches and install only the PHP extensions required by Flowboard
+RUN apk upgrade --no-cache \
+    && install-php-extensions \
     pdo_pgsql \
     intl \
     opcache
