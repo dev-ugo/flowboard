@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <div class="flex min-h-full flex-col justify-center bg-slate-50 px-4 py-12 sm:px-6 lg:px-8">
+        <div class="mx-auto w-full max-w-md">
+            <div class="mb-8 flex flex-col items-center text-center">
+                <a href="{{ path('app_login') }}" class="inline-flex items-center gap-2.5">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-lg font-bold text-white shadow-sm">
+                        F
+                    </span>
+                    <span class="text-xl font-semibold tracking-tight text-slate-900">Flowboard</span>
+                </a>
+                {% block auth_subtitle %}{% endblock %}
+            </div>
+
+            {% include 'components/_flash_messages.html.twig' %}
+
+            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+                {% block auth_content %}{% endblock %}
+            </div>
+
+            {% block auth_footer %}{% endblock %}
+        </div>
+    </div>
+{% endblock %}
