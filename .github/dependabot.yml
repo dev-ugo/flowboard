@@ -20,6 +20,14 @@ updates:
       - dependency-name: "symfony/*"
         update-types:
           - "version-update:semver-major"
+      # DoctrineBundle 3.x requires PHP >= 8.4 (project targets PHP 8.3)
+      - dependency-name: "doctrine/doctrine-bundle"
+        update-types:
+          - "version-update:semver-major"
+      # PHPUnit 13.x requires PHP >= 8.4 (project targets PHP 8.3)
+      - dependency-name: "phpunit/phpunit"
+        update-types:
+          - "version-update:semver-major"
     groups:
       symfony:
         patterns:
