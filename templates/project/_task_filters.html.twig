@@ -1,0 +1,47 @@
+{% set select_classes = 'block w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20' %}
+
+<form method="get" action="{{ path('app_project_show', {id: project.id}) }}" class="flex flex-wrap items-end gap-3 border-b border-slate-200 bg-slate-50/60 px-5 py-3" role="search" aria-label="Filter tasks">
+    <input type="hidden" name="view" value="{{ view }}">
+
+    <div class="min-w-36">
+        <label for="filter-status" class="mb-1 block text-xs font-medium text-slate-500">Status</label>
+        <select id="filter-status" name="status" class="{{ select_classes }}">
+            <option value="">All statuses</option>
+            {% for statusOption in statuses %}
+                <option value="{{ statusOption.value }}" {% if filter.status == statusOption %}selected{% endif %}>{{ statusOption.label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="min-w-36">
+        <label for="filter-priority" class="mb-1 block text-xs font-medium text-slate-500">Priority</label>
+        <select id="filter-priority" name="priority" class="{{ select_classes }}">
+            <option value="">All priorities</option>
+            {% for priorityOption in priorities %}
+                <option value="{{ priorityOption.value }}" {% if filter.priority == priorityOption %}selected{% endif %}>{{ priorityOption.label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="min-w-44">
+        <label for="filter-assignee" class="mb-1 block text-xs font-medium text-slate-500">Assignee</label>
+        <select id="filter-assignee" name="assignee" class="{{ select_classes }}">
+            <option value="">Everyone</option>
+            <option value="none" {% if filter.unassigned %}selected{% endif %}>Unassigned</option>
+            {% for m in memberships %}
+                <option value="{{ m.user.id }}" {% if filter.assigneeId == m.user.id %}selected{% endif %}>{{ m.user.fullName }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="flex items-center gap-2">
+        <button type="submit" class="rounded-lg bg-indigo-600 px-3.5 py-1.5 text-sm font-semibold text-white transition hover:bg-indigo-500">
+            Apply
+        </button>
+        {% if filter.active %}
+            <a href="{{ path('app_project_show', {id: project.id, view: view}) }}" class="rounded-lg px-2 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-900">
+                Reset
+            </a>
+        {% endif %}
+    </div>
+</form>

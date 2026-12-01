@@ -8,6 +8,8 @@ use App\Entity\Project;
 use App\Entity\Task;
 use App\Entity\User;
 use App\Entity\Workspace;
+use App\Enum\TaskStatus;
+use App\Filter\TaskFilter;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -24,19 +26,54 @@ class TaskRepository extends ServiceEntityRepository
     /**
      * @return list<Task>
      */
-    public function findByProject(Project $project): array
+    public function findByProject(Project $project, ?TaskFilter $filter = null): array
     {
-        /** @var list<Task> $results */
-        $results = $this->createQueryBuilder('t')
+        $queryBuilder = $this->createQueryBuilder('t')
             ->leftJoin('t.assignee', 'a')
             ->addSelect('a')
             ->andWhere('t.project = :project')
             ->setParameter('project', $project)
-            ->orderBy('t.createdAt', 'DESC')
-            ->getQuery()
-            ->getResult();
+            ->orderBy('t.createdAt', 'DESC');
+
+        if ($filter?->status !== null) {
+            $queryBuilder->andWhere('t.status = :status')->setParameter('status', $filter->status);
+        }
+
+        if ($filter?->priority !== null) {
+            $queryBuilder->andWhere('t.priority = :priority')->setParameter('priority', $filter->priority);
+        }
+
+        if ($filter?->unassigned === true) {
+            $queryBuilder->andWhere('t.assignee IS NULL');
+        } elseif ($filter?->assigneeId !== null) {
+            $queryBuilder->andWhere('a.id = :assigneeId')->setParameter('assigneeId', $filter->assigneeId);
+        }
+
+        /** @var list<Task> $results */
+        $results = $queryBuilder->getQuery()->getResult();
 
         return $results;
+    }
+
+    /**
+     * @return array{total: int, completed: int}
+     */
+    public function countProgressByProject(Project $project): array
+    {
+        /** @var array{total: int|string, completed: int|string|null} $row */
+        $row = $this->createQueryBuilder('t')
+            ->select('COUNT(t.id) AS total')
+            ->addSelect('SUM(CASE WHEN t.status = :doneStatus THEN 1 ELSE 0 END) AS completed')
+            ->andWhere('t.project = :project')
+            ->setParameter('project', $project)
+            ->setParameter('doneStatus', TaskStatus::DONE)
+            ->getQuery()
+            ->getSingleResult();
+
+        return [
+            'total' => (int) $row['total'],
+            'completed' => (int) ($row['completed'] ?? 0),
+        ];
     }
 
     /**

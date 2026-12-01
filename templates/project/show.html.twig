@@ -129,10 +129,25 @@
         </div>
     </div>
 
-    {# Task list #}
+    {# Tasks: view switcher, filters, list or board #}
     <section class="rounded-xl border border-slate-200 bg-white shadow-xs">
-        <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-            <h2 class="text-base font-semibold text-slate-900">Tasks ({{ totalTasks }})</h2>
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+            <div class="flex items-center gap-3">
+                <h2 class="text-base font-semibold text-slate-900">
+                    Tasks ({{ filter.active ? tasks|length ~ ' of ' ~ totalTasks : totalTasks }})
+                </h2>
+                <nav class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs font-medium" aria-label="Task view">
+                    {% for viewOption, viewLabel in {list: 'List', board: 'Board'} %}
+                        <a
+                            href="{{ path('app_project_show', {id: project.id, view: viewOption}|merge(filter.toQuery)) }}"
+                            class="rounded-md px-3 py-1 transition {{ view == viewOption ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-700' }}"
+                            {% if view == viewOption %}aria-current="page"{% endif %}
+                        >
+                            {{ viewLabel }}
+                        </a>
+                    {% endfor %}
+                </nav>
+            </div>
             {% if is_granted('PROJECT_CREATE_TASK', project) %}
                 <a
                     href="{{ path('app_task_create', {projectId: project.id}) }}"
@@ -143,66 +158,24 @@
             {% endif %}
         </div>
 
-        {% if tasks is empty %}
+        {{ include('project/_task_filters.html.twig') }}
+
+        {% if totalTasks == 0 %}
             <div class="p-8 text-center">
                 <p class="text-sm font-medium text-slate-900">No tasks in this project yet</p>
                 <p class="mt-1 text-xs text-slate-500">Create a task to start tracking work and assigning team members.</p>
             </div>
-        {% else %}
-            <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
-                    <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                        <tr>
-                            <th class="px-5 py-3">Task</th>
-                            <th class="px-4 py-3">Status</th>
-                            <th class="px-4 py-3">Priority</th>
-                            <th class="px-4 py-3">Assignee</th>
-                            <th class="px-4 py-3">Due date</th>
-                            <th class="px-5 py-3 text-right">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        {% for task in tasks %}
-                            <tr class="hover:bg-slate-50/70">
-                                <td class="px-5 py-3.5">
-                                    <a href="{{ path('app_task_show', {id: task.id}) }}" class="font-medium text-slate-900 hover:text-indigo-600">
-                                        {{ task.title }}
-                                    </a>
-                                    {% if task.overdue %}
-                                        <span class="ml-1.5">{{ badges.overdue_badge() }}</span>
-                                    {% endif %}
-                                </td>
-                                <td class="px-4 py-3.5 whitespace-nowrap">
-                                    {{ badges.status_badge(task.status) }}
-                                </td>
-                                <td class="px-4 py-3.5 whitespace-nowrap">
-                                    {{ badges.priority_badge(task.priority) }}
-                                </td>
-                                <td class="px-4 py-3.5 whitespace-nowrap text-slate-600">
-                                    {% if task.assignee %}
-                                        {{ task.assignee.fullName }}
-                                    {% else %}
-                                        <span class="text-slate-400">Unassigned</span>
-                                    {% endif %}
-                                </td>
-                                <td class="px-4 py-3.5 whitespace-nowrap text-slate-600">
-                                    {{ task.dueDate ? task.dueDate|date('M j, Y') : '—' }}
-                                </td>
-                                <td class="px-5 py-3.5 whitespace-nowrap text-right text-xs font-medium">
-                                    <a href="{{ path('app_task_show', {id: task.id}) }}" class="text-indigo-600 hover:text-indigo-500">
-                                        View
-                                    </a>
-                                    {% if is_granted('TASK_EDIT', task) %}
-                                        <a href="{{ path('app_task_edit', {id: task.id}) }}" class="ml-3 text-slate-600 hover:text-slate-900">
-                                            Edit
-                                        </a>
-                                    {% endif %}
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+        {% elseif tasks is empty %}
+            <div class="p-8 text-center">
+                <p class="text-sm font-medium text-slate-900">No tasks match the selected filters</p>
+                <a href="{{ path('app_project_show', {id: project.id, view: view}) }}" class="mt-1 inline-block text-xs font-medium text-indigo-600 hover:text-indigo-500">
+                    Clear filters
+                </a>
             </div>
+        {% elseif view == 'board' %}
+            {{ include('project/_task_board.html.twig') }}
+        {% else %}
+            {{ include('project/_task_list.html.twig') }}
         {% endif %}
     </section>
 {% endblock %}

@@ -1,0 +1,68 @@
+{% import 'components/_task_badges.html.twig' as badges %}
+
+<div class="overflow-x-auto p-4">
+    <div class="grid min-w-[64rem] grid-cols-5 gap-4">
+        {% for statusOption in statuses %}
+            {% set columnTasks = tasksByStatus[statusOption.value] %}
+            <div class="flex flex-col rounded-lg bg-slate-50 p-3" data-test="board-column" data-status="{{ statusOption.value }}">
+                <div class="mb-3 flex items-center justify-between">
+                    {{ badges.status_badge(statusOption) }}
+                    <span class="text-xs font-medium text-slate-500">{{ columnTasks|length }}</span>
+                </div>
+
+                <ul class="space-y-2.5">
+                    {% for task in columnTasks %}
+                        <li class="rounded-lg border border-slate-200 bg-white p-3 shadow-xs" data-test="board-card">
+                            <a href="{{ path('app_task_show', {id: task.id}) }}" class="block text-sm font-medium text-slate-900 hover:text-indigo-600">
+                                {{ task.title }}
+                            </a>
+
+                            <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                                {{ badges.priority_badge(task.priority) }}
+                                {% if task.overdue %}
+                                    {{ badges.overdue_badge() }}
+                                {% endif %}
+                            </div>
+
+                            <div class="mt-2.5 flex items-center justify-between text-xs text-slate-500">
+                                <span>{{ task.dueDate ? task.dueDate|date('M j') : 'No due date' }}</span>
+                                {% if task.assignee %}
+                                    <span
+                                        class="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-[10px] font-semibold text-indigo-700"
+                                        title="{{ task.assignee.fullName }}"
+                                    >
+                                        {{ task.assignee.initials }}
+                                    </span>
+                                {% else %}
+                                    <span class="text-slate-400">Unassigned</span>
+                                {% endif %}
+                            </div>
+
+                            {% if is_granted('TASK_EDIT', task) %}
+                                <form method="post" action="{{ path('app_task_status', {id: task.id}) }}" class="mt-3 flex items-center gap-1.5 border-t border-slate-100 pt-2.5">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('task_status_' ~ task.id) }}">
+                                    <input type="hidden" name="redirect_to" value="board">
+                                    <label for="board-status-{{ task.id }}" class="sr-only">Move task</label>
+                                    <select
+                                        id="board-status-{{ task.id }}"
+                                        name="status"
+                                        class="block w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                                    >
+                                        {% for moveOption in statuses %}
+                                            <option value="{{ moveOption.value }}" {% if moveOption == task.status %}selected{% endif %}>{{ moveOption.label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="shrink-0 rounded-md bg-slate-900 px-2 py-1 text-xs font-medium text-white transition hover:bg-slate-700">
+                                        Move
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </li>
+                    {% else %}
+                        <li class="rounded-lg border border-dashed border-slate-200 p-3 text-center text-xs text-slate-400">No tasks</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endfor %}
+    </div>
+</div>
