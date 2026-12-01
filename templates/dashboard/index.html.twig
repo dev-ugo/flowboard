@@ -1,4 +1,5 @@
 {% extends 'layout/app.html.twig' %}
+{% import 'components/_task_badges.html.twig' as badges %}
 
 {% block title %}Dashboard — Flowboard{% endblock %}
 
@@ -7,34 +8,128 @@
         <h1 class="text-2xl font-semibold tracking-tight text-slate-900">
             Welcome back, {{ app.user.fullName }}
         </h1>
-        <p class="mt-1 text-sm text-slate-500">Here is an overview of your workspaces, projects, and upcoming deadlines.</p>
+        <p class="mt-1 text-sm text-slate-500">
+            {% if workspace %}
+                Overview of <span class="font-medium text-slate-700">{{ workspace.name }}</span>: projects, assigned tasks and deadlines.
+            {% else %}
+                Here is an overview of your workspaces, projects, and upcoming deadlines.
+            {% endif %}
+        </p>
     </div>
 {% endblock %}
 
-{% block content %}
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-            <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Active Projects</p>
-            <p class="mt-2 text-2xl font-semibold text-slate-900">0</p>
-        </div>
-        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-            <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Assigned Tasks</p>
-            <p class="mt-2 text-2xl font-semibold text-slate-900">0</p>
-        </div>
-        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-            <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Upcoming Deadlines</p>
-            <p class="mt-2 text-2xl font-semibold text-slate-900">0</p>
-        </div>
-        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-            <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Overdue Tasks</p>
-            <p class="mt-2 text-2xl font-semibold text-slate-900">0</p>
-        </div>
-    </div>
+{% macro task_rows(tasks, emptyMessage, showAssignee = true) %}
+    {% import 'components/_task_badges.html.twig' as badges %}
+    {% if tasks is empty %}
+        <p class="px-5 py-6 text-center text-sm text-slate-400">{{ emptyMessage }}</p>
+    {% else %}
+        <ul class="divide-y divide-slate-100">
+            {% for task in tasks|slice(0, 5) %}
+                <li class="flex items-center justify-between gap-3 px-5 py-3">
+                    <div class="min-w-0">
+                        <a href="{{ path('app_task_show', {id: task.id}) }}" class="block truncate text-sm font-medium text-slate-900 hover:text-indigo-600">
+                            {{ task.title }}
+                        </a>
+                        <p class="truncate text-xs text-slate-500">
+                            {{ task.project.name }}
+                            {% if showAssignee %}· {{ task.assignee ? task.assignee.fullName : 'Unassigned' }}{% endif %}
+                        </p>
+                    </div>
+                    <div class="flex shrink-0 items-center gap-2">
+                        {{ badges.priority_badge(task.priority) }}
+                        <span class="text-xs {{ task.overdue ? 'font-medium text-red-600' : 'text-slate-500' }}">
+                            {{ task.dueDate ? task.dueDate|date('M j') : '—' }}
+                        </span>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+        {% if tasks|length > 5 %}
+            <p class="border-t border-slate-100 px-5 py-2 text-xs text-slate-500">+ {{ tasks|length - 5 }} more</p>
+        {% endif %}
+    {% endif %}
+{% endmacro %}
 
-    <div class="mt-8 rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center">
-        <h2 class="text-base font-semibold text-slate-900">Ready to organize your work</h2>
-        <p class="mx-auto mt-1 max-w-md text-sm text-slate-500">
-            Workspaces, projects, and task boards will appear here once configured in Phase 2.
-        </p>
-    </div>
+{% block content %}
+    {% if workspace is null %}
+        <div class="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center">
+            <h2 class="text-base font-semibold text-slate-900">Ready to organize your work</h2>
+            <p class="mx-auto mt-1 max-w-md text-sm text-slate-500">
+                Create a workspace to start managing projects and tasks with your team.
+            </p>
+            <a
+                href="{{ path('app_workspace_create') }}"
+                class="mt-4 inline-block rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-500"
+            >
+                Create a workspace
+            </a>
+        </div>
+    {% else %}
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {% for stat in [
+                {label: 'Active Projects', value: activeProjects|length, classes: 'text-slate-900', test: 'active-projects'},
+                {label: 'Assigned Tasks', value: assignedTasks|length, classes: 'text-slate-900', test: 'assigned-tasks'},
+                {label: 'Upcoming Deadlines', value: upcomingTasks|length, classes: 'text-slate-900', test: 'upcoming-deadlines'},
+                {label: 'Overdue Tasks', value: overdueTasks|length, classes: overdueTasks is empty ? 'text-slate-900' : 'text-red-600', test: 'overdue-tasks'},
+            ] %}
+                <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs" data-test="{{ stat.test }}">
+                    <p class="text-xs font-medium uppercase tracking-wider text-slate-500">{{ stat.label }}</p>
+                    <p class="mt-2 text-2xl font-semibold {{ stat.classes }}">{{ stat.value }}</p>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="mt-8 grid gap-6 lg:grid-cols-2">
+            <section class="rounded-xl border border-slate-200 bg-white shadow-xs">
+                <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+                    <h2 class="text-base font-semibold text-slate-900">My open tasks</h2>
+                    <a href="{{ path('app_my_tasks') }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">View all</a>
+                </div>
+                {{ _self.task_rows(assignedTasks, 'No open tasks assigned to you.', false) }}
+            </section>
+
+            <section class="rounded-xl border border-slate-200 bg-white shadow-xs">
+                <div class="border-b border-slate-200 px-5 py-4">
+                    <h2 class="text-base font-semibold text-red-700">Overdue tasks</h2>
+                </div>
+                {{ _self.task_rows(overdueTasks, 'Nothing overdue. Great job!') }}
+            </section>
+
+            <section class="rounded-xl border border-slate-200 bg-white shadow-xs">
+                <div class="border-b border-slate-200 px-5 py-4">
+                    <h2 class="text-base font-semibold text-slate-900">Upcoming deadlines</h2>
+                    <p class="text-xs text-slate-500">Open tasks due in the next {{ upcomingDays }} days</p>
+                </div>
+                {{ _self.task_rows(upcomingTasks, 'No deadlines in the coming days.') }}
+            </section>
+
+            <section class="rounded-xl border border-slate-200 bg-white shadow-xs">
+                <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+                    <h2 class="text-base font-semibold text-slate-900">Project completion</h2>
+                    <a href="{{ path('app_project_index') }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">All projects</a>
+                </div>
+                {% if activeProjects is empty %}
+                    <p class="px-5 py-6 text-center text-sm text-slate-400">No active projects in this workspace.</p>
+                {% else %}
+                    <ul class="divide-y divide-slate-100">
+                        {% for summary in activeProjects %}
+                            <li class="px-5 py-3" data-test="project-progress">
+                                <div class="flex items-baseline justify-between gap-3">
+                                    <a href="{{ path('app_project_show', {id: summary.project.id}) }}" class="truncate text-sm font-medium text-slate-900 hover:text-indigo-600">
+                                        {{ summary.project.name }}
+                                    </a>
+                                    <span class="shrink-0 text-xs text-slate-500">
+                                        {{ summary.completedTasks }} / {{ summary.totalTasks }} · <span class="font-semibold text-slate-700">{{ summary.progress }}%</span>
+                                    </span>
+                                </div>
+                                <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                                    <div class="h-full rounded-full bg-indigo-600" style="width: {{ summary.progress }}%"></div>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </section>
+        </div>
+    {% endif %}
 {% endblock %}

@@ -16,10 +16,11 @@ final readonly class TaskService
     public function __construct(
         private EntityManagerInterface $entityManager,
         private MembershipRepository $membershipRepository,
+        private ActivityLogger $activityLogger,
     ) {
     }
 
-    public function createTask(Task $task, Project $project): Task
+    public function createTask(Task $task, Project $project, ?User $actor = null): Task
     {
         $this->assertProjectModifiable($project);
         $this->assertValidAssignee($task->getAssignee(), $project);
@@ -28,26 +29,34 @@ final readonly class TaskService
         $task->touch();
 
         $this->entityManager->persist($task);
+        $this->activityLogger->logTaskCreated($task, $actor);
         $this->entityManager->flush();
 
         return $task;
     }
 
-    public function updateTask(Task $task): void
+    public function updateTask(Task $task, ?User $actor = null): void
     {
         $project = $task->getProject();
         $this->assertProjectModifiable($project);
         $this->assertValidAssignee($task->getAssignee(), $project);
 
-        $task->touch();
+        if ($this->activityLogger->logTaskChanges($task, $actor) > 0) {
+            $task->touch();
+        }
         $this->entityManager->flush();
     }
 
-    public function updateStatus(Task $task, TaskStatus $status): void
+    public function updateStatus(Task $task, TaskStatus $status, ?User $actor = null): void
     {
         $this->assertProjectModifiable($task->getProject());
 
+        if ($task->getStatus() === $status) {
+            return;
+        }
+
         $task->setStatus($status);
+        $this->activityLogger->logTaskChanges($task, $actor);
         $task->touch();
         $this->entityManager->flush();
     }
